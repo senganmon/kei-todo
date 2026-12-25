@@ -1,0 +1,15 @@
+{
+  "name": "啓のやること",
+  "short_name": "啓のやること",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#1e242b",
+  "theme_color": "#1e242b",
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
