@@ -1,222 +1,269 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="啓のやること" />
+  <link rel="apple-touch-icon" href="icon.png" />
+  <link rel="manifest" href="manifest.json" />
   <title>啓のやること</title>
-  <link rel="manifest" href="manifest.json">
-  <link rel="apple-touch-icon" href="icon.png">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <style>
-    :root {
-      --bg: #1e242b;
-      --card: #2a323c;
-      --text: #f0f4f8;
-      --muted: #9aa5b1;
-      --accent: #f5b942;
-      --done: #4ade80;
-      --danger: #f87171;
-    }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
       margin: 0;
-      padding: 20px 16px 80px;
-      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", sans-serif;
-      background: var(--bg);
-      color: var(--text);
+      padding: 20px 16px 60px;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", sans-serif;
+      background: #1e242b;
+      color: #f0f4f8;
       min-height: 100vh;
     }
-    header {
+    .header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
-    h1 {
+    .title-area h1 {
       margin: 0;
-      font-size: 1.5rem;
+      font-size: 24px;
       display: flex;
       align-items: center;
       gap: 8px;
     }
-    .date-badge {
-      font-size: 0.85rem;
-      color: var(--muted);
+    .date-label {
+      font-size: 12px;
+      color: #8fa0b5;
       margin-top: 2px;
     }
     .parent-btn {
-      background: var(--card);
-      color: var(--muted);
-      border: 1px solid #3f4a56;
+      background: #2c3540;
+      color: #d7e1ec;
+      border: 1px solid #3f4c5c;
       border-radius: 10px;
       padding: 8px 12px;
-      font-size: 0.85rem;
+      font-size: 13px;
       cursor: pointer;
     }
     .parent-btn.active {
-      background: var(--accent);
-      color: #1e242b;
-      font-weight: bold;
-      border-color: var(--accent);
+      background: #d97706;
+      color: #fff;
+      border-color: #f59e0b;
     }
     .progress-wrap {
-      background: #14191f;
+      background: #13181d;
       border-radius: 999px;
-      height: 14px;
+      height: 10px;
       overflow: hidden;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
     .progress-bar {
       height: 100%;
       width: 0%;
-      background: linear-gradient(90deg, var(--accent), var(--done));
-      transition: width 0.3s ease;
+      background: linear-gradient(90deg, #3b82f6, #10b981);
+      transition: width 0.25s ease;
     }
     .list {
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 10px;
     }
-    .item {
-      background: var(--card);
+    .task-card {
+      background: #27303a;
+      border: 1px solid #35414f;
       border-radius: 14px;
-      padding: 16px;
+      padding: 14px 16px;
       display: flex;
       align-items: center;
-      gap: 14px;
+      justify-content: space-between;
+      gap: 12px;
       cursor: pointer;
-      transition: transform 0.1s, opacity 0.2s, background 0.2s;
-      border: 2px solid transparent;
+      transition: transform 0.08s ease, background 0.15s ease;
     }
-    .item:active { transform: scale(0.98); }
-    .item.checked {
-      background: #22352c;
-      border-color: rgba(74, 222, 128, 0.35);
+    .task-card:active { transform: scale(0.985); }
+    .task-card.done {
+      background: #1c2a24;
+      border-color: #2f5e48;
+      opacity: 0.78;
+    }
+    .task-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex: 1;
+      min-width: 0;
     }
     .checkbox {
-      width: 30px;
-      height: 30px;
-      border-radius: 9px;
-      border: 2px solid var(--muted);
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      border: 2px solid #7d90a6;
       display: flex;
       align-items: center;
       justify-content: center;
-      flex-shrink: 0;
-      font-size: 1.2rem;
+      font-size: 16px;
       font-weight: bold;
-      color: #1e242b;
-      transition: all 0.2s;
+      flex-shrink: 0;
     }
-    .item.checked .checkbox {
-      background: var(--done);
-      border-color: var(--done);
+    .task-card.done .checkbox {
+      background: #10b981;
+      border-color: #10b981;
+      color: #fff;
     }
-    .label {
-      flex: 1;
-      font-size: 1.15rem;
+    .task-text {
+      font-size: 17px;
       font-weight: 600;
-      line-height: 1.3;
+      word-break: break-word;
     }
-    .item.checked .label {
+    .task-card.done .task-text {
       text-decoration: line-through;
-      color: var(--muted);
+      color: #9bb5aa;
     }
-    .del-btn {
-      background: transparent;
-      border: none;
-      color: var(--danger);
-      font-size: 1.1rem;
-      padding: 6px 10px;
-      cursor: pointer;
+    .badge {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      flex-shrink: 0;
+      font-weight: 700;
     }
-    .parent-panel {
+    .badge.req {
+      background: rgba(245, 158, 11, 0.2);
+      color: #fbbf24;
+      border: 1px solid rgba(245, 158, 11, 0.4);
+    }
+    .badge.opt {
+      background: rgba(148, 163, 184, 0.15);
+      color: #94a3b8;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+    }
+    .clear-banner {
       display: none;
       margin-top: 20px;
-      background: var(--card);
+      background: linear-gradient(135deg, #059669, #10b981);
+      color: #fff;
+      padding: 20px 16px;
+      border-radius: 16px;
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(16, 185, 129, 0.3);
+      animation: pop 0.3s ease;
+    }
+    .clear-banner.show { display: block; }
+    .clear-banner h2 { margin: 0 0 6px; font-size: 22px; }
+    .clear-banner p { margin: 0; font-size: 14px; opacity: 0.95; }
+    @keyframes pop {
+      from { transform: scale(0.92); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    /* 親モード編集エリア */
+    .parent-panel {
+      display: none;
+      margin-top: 22px;
+      background: #232b34;
+      border: 1px solid #d97706;
+      border-radius: 16px;
       padding: 16px;
-      border-radius: 14px;
-      border: 1px dashed var(--accent);
     }
     .parent-panel.show { display: block; }
-    .add-row {
+    .parent-panel h3 {
+      margin: 0 0 12px;
+      font-size: 16px;
+      color: #fbbf24;
+    }
+    .edit-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .edit-row input[type="text"] {
+      flex: 1;
+      background: #171d24;
+      border: 1px solid #3c4857;
+      color: #fff;
+      border-radius: 8px;
+      padding: 9px 10px;
+      font-size: 14px;
+      min-width: 0;
+    }
+    .mini-btn {
+      border: none;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-req { background: #b45309; color: #fff; }
+    .btn-opt { background: #475569; color: #e2e8f0; }
+    .btn-del { background: #991b1b; color: #fff; }
+    .add-box {
       display: flex;
       gap: 8px;
-      margin-top: 8px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid #364150;
     }
-    .add-row input {
+    .add-box input {
       flex: 1;
-      padding: 10px 12px;
-      border-radius: 10px;
-      border: 1px solid #485461;
-      background: #1a2026;
-      color: var(--text);
-      font-size: 1rem;
+      background: #171d24;
+      border: 1px solid #3c4857;
+      color: #fff;
+      border-radius: 8px;
+      padding: 10px;
+      font-size: 14px;
     }
-    .add-row button {
-      background: var(--accent);
-      color: #1e242b;
+    .add-btn {
+      background: #2563eb;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .save-btn {
+      width: 100%;
+      margin-top: 12px;
+      background: #10b981;
+      color: #fff;
       border: none;
       border-radius: 10px;
-      padding: 0 16px;
-      font-weight: bold;
-      font-size: 1rem;
+      padding: 12px;
+      font-size: 15px;
+      font-weight: 700;
       cursor: pointer;
     }
     .reset-btn {
-      margin-top: 12px;
       width: 100%;
-      padding: 10px;
-      background: #3a444f;
-      color: var(--text);
+      margin-top: 8px;
+      background: #334155;
+      color: #e2e8f0;
       border: none;
       border-radius: 10px;
-      font-size: 0.9rem;
+      padding: 10px;
+      font-size: 13px;
       cursor: pointer;
-    }
-    /* クリア演出オーバーレイ */
-    .clear-banner {
-      display: none;
-      margin-top: 24px;
-      padding: 28px 18px;
-      border-radius: 18px;
-      background: linear-gradient(135deg, #f59e0b, #10b981);
-      color: #111827;
-      text-align: center;
-      box-shadow: 0 10px 30px rgba(16, 185, 129, 0.35);
-      animation: pop 0.4s ease;
-    }
-    .clear-banner.show { display: block; }
-    .clear-banner h2 {
-      margin: 0 0 8px;
-      font-size: 1.6rem;
-    }
-    .clear-banner p {
-      margin: 0;
-      font-size: 1rem;
-      font-weight: 600;
-    }
-    @keyframes pop {
-      0% { transform: scale(0.85); opacity: 0; }
-      100% { transform: scale(1); opacity: 1; }
     }
     .status-msg {
       text-align: center;
-      color: var(--muted);
-      font-size: 0.85rem;
+      font-size: 12px;
+      color: #8fa0b5;
       margin-top: 20px;
     }
   </style>
 </head>
 <body>
-
-  <header>
-    <div>
+  <div class="header">
+    <div class="title-area">
       <h1>💀 啓のやること</h1>
-      <div class="date-badge" id="todayLabel"></div>
+      <div class="date-label" id="dateLabel"></div>
     </div>
-    <button class="parent-btn" id="parentToggle">🔒 親モード</button>
-  </header>
+    <button class="parent-btn" id="parentBtn">🔒 親モード</button>
+  </div>
 
   <div class="progress-wrap">
     <div class="progress-bar" id="progressBar"></div>
@@ -225,17 +272,19 @@
   <div class="list" id="taskList"></div>
 
   <div class="clear-banner" id="clearBanner">
-    <h2>さあ！ゲームとYouTubeだ！</h2>
-    <p>ぜんぶクリア！スクリーンタイムをかいじょしてもらおう</p>
+    <h2>🎉 さあ！ゲームとYouTubeだ！</h2>
+    <p>必須のやること（進研ゼミ・宿題・明日の準備など）をクリアしました！</p>
   </div>
 
   <div class="parent-panel" id="parentPanel">
-    <div style="font-size:0.9rem; color:var(--accent); font-weight:bold;">項目を追加（今日だけ・毎日どちらもOK）</div>
-    <div class="add-row">
-      <input type="text" id="newTaskInput" placeholder="例：漢字ドリル 1ページ">
-      <button id="addTaskBtn">追加</button>
+    <h3>🔧 やることの編集（親モード）</h3>
+    <div id="editList"></div>
+    <div class="add-box">
+      <input type="text" id="newTaskInput" placeholder="新しいやることを追加..." />
+      <button class="add-btn" id="addTaskBtn">追加</button>
     </div>
-    <button class="reset-btn" id="resetBtn">🔄 全チェックをリセット</button>
+    <button class="save-btn" id="saveTasksBtn">変更を保存して同期</button>
+    <button class="reset-btn" id="resetChecksBtn">今日のチェックを全部外す</button>
   </div>
 
   <div class="status-msg" id="statusMsg">同期中...</div>
@@ -244,7 +293,6 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getFirestore, doc, onSnapshot, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    // ★ここをあなたのFirebase Consoleからコピーした値に書き換えてください★
     const firebaseConfig = {
       apiKey: "AIzaSyDEEYd_ZOs7Q9uWmnjkkpdQ95lNdaI_vDo",
       authDomain: "kei-todo-7b098.firebaseapp.com",
@@ -255,141 +303,213 @@
       measurementId: "G-L8TL9JBEXQ"
     };
 
-  
-
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
     const docRef = doc(db, "kei_todo", "daily");
 
+    const PARENT_PIN = "1234";
+    const REQUIRED_DEFAULT = ["進研ゼミ", "宿題", "明日の準備"];
     const DEFAULT_TASKS = [
-      { id: "1", text: "生き物の世話", done: false },
-      { id: "2", text: "宿題", done: false },
-      { id: "3", text: "明日の準備", done: false },
-      { id: "4", text: "進研ゼミ", done: false },
-      { id: "5", text: "お風呂洗い", done: false }
+      { id: "t1", text: "生き物の世話", done: false, required: false },
+      { id: "t2", text: "宿題", done: false, required: true },
+      { id: "t3", text: "明日の準備", done: false, required: true },
+      { id: "t4", text: "進研ゼミ", done: false, required: true },
+      { id: "t5", text: "お風呂洗い", done: false, required: false }
     ];
 
-    const getTodayKey = () => {
-      const d = new Date();
-      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-    };
+    let state = { date: "", tasks: [] };
+    let isParentMode = false;
+    let draftTasks = [];
 
-    const todayKey = getTodayKey();
-    document.getElementById("todayLabel").textContent = todayKey.replaceAll("-", "/");
+    const dateLabel = document.getElementById("dateLabel");
+    const taskList = document.getElementById("taskList");
+    const progressBar = document.getElementById("progressBar");
+    const clearBanner = document.getElementById("clearBanner");
+    const statusMsg = document.getElementById("statusMsg");
+    const parentBtn = document.getElementById("parentBtn");
+    const parentPanel = document.getElementById("parentPanel");
+    const editList = document.getElementById("editList");
+    const newTaskInput = document.getElementById("newTaskInput");
+    const addTaskBtn = document.getElementById("addTaskBtn");
+    const saveTasksBtn = document.getElementById("saveTasksBtn");
+    const resetChecksBtn = document.getElementById("resetChecksBtn");
 
-    let tasks = [];
-    let isParent = false;
+    function getTodayStr() {
+      const now = new Date();
+      return `${now.getFullYear()}/${String(now.getMonth() + 1).padStart(2, "0")}/${String(now.getDate()).padStart(2, "0")}`;
+    }
 
-    const taskListEl = document.getElementById("taskList");
-    const progressBarEl = document.getElementById("progressBar");
-    const clearBannerEl = document.getElementById("clearBanner");
-    const statusMsgEl = document.getElementById("statusMsg");
-    const parentToggleEl = document.getElementById("parentToggle");
-    const parentPanelEl = document.getElementById("parentPanel");
-
-    // 親モード切り替え（簡単な暗証番号チェック：初期設定 1234）
-    parentToggleEl.addEventListener("click", () => {
-      if (!isParent) {
-        const pin = prompt("親モードの暗証番号（初期設定: 1234）");
-        if (pin !== "1234") return;
-      }
-      isParent = !isParent;
-      parentToggleEl.classList.toggle("active", isParent);
-      parentToggleEl.textContent = isParent ? "🔓 親モードON" : "🔒 親モード";
-      parentPanelEl.classList.toggle("show", isParent);
-      render();
-    });
-
-    async function saveData(nextTasks) {
-      await setDoc(docRef, {
-        date: todayKey,
-        tasks: nextTasks,
-        updatedAt: Date.now()
-      });
+    function normalizeTasks(tasks) {
+      return tasks.map((t) => ({
+        id: t.id || "t_" + Math.random().toString(36).slice(2, 8),
+        text: t.text,
+        done: !!t.done,
+        required: typeof t.required === "boolean" ? t.required : REQUIRED_DEFAULT.includes(t.text)
+      }));
     }
 
     function render() {
-      taskListEl.innerHTML = "";
+      const today = getTodayStr();
+      dateLabel.textContent = today;
+      taskList.innerHTML = "";
+
+      const tasks = state.tasks || [];
       tasks.forEach((task) => {
-        const row = document.createElement("div");
-        row.className = "item" + (task.done ? " checked" : "");
-        row.innerHTML = `
-          <div class="checkbox">${task.done ? "✓" : ""}</div>
-          <div class="label">${escapeHtml(task.text)}</div>
-          ${isParent ? `<button class="del-btn" data-id="${task.id}">✕</button>` : ""}
+        const card = document.createElement("div");
+        card.className = "task-card" + (task.done ? " done" : "");
+        card.innerHTML = `
+          <div class="task-left">
+            <div class="checkbox">${task.done ? "✓" : ""}</div>
+            <div class="task-text"></div>
+          </div>
+          <span class="badge ${task.required ? "req" : "opt"}">${task.required ? "必須" : "任意"}</span>
         `;
-
-        row.addEventListener("click", (e) => {
-          if (e.target.classList.contains("del-btn")) return;
-          const updated = tasks.map(t => t.id === task.id ? { ...t, done: !t.done } : t);
-          saveData(updated);
-        });
-
-        const delBtn = row.querySelector(".del-btn");
-        if (delBtn) {
-          delBtn.addEventListener("click", (e) => {
-            e.stopPropagation();
-            const updated = tasks.filter(t => t.id !== task.id);
-            saveData(updated);
-          });
-        }
-
-        taskListEl.appendChild(row);
+        card.querySelector(".task-text").textContent = task.text;
+        card.addEventListener("click", () => toggleTask(task.id));
+        taskList.appendChild(card);
       });
 
-      const doneCount = tasks.filter(t => t.done).length;
-      const pct = tasks.length ? Math.round((doneCount / tasks.length) * 100) : 0;
-      progressBarEl.style.width = pct + "%";
+      const reqTasks = tasks.filter((t) => t.required);
+      const targetTasks = reqTasks.length > 0 ? reqTasks : tasks;
+      const doneCount = targetTasks.filter((t) => t.done).length;
+      const pct = targetTasks.length > 0 ? Math.round((doneCount / targetTasks.length) * 100) : 0;
+      progressBar.style.width = `${pct}%`;
 
-      const allClear = tasks.length > 0 && doneCount === tasks.length;
-      clearBannerEl.classList.toggle("show", allClear);
+      if (targetTasks.length > 0 && doneCount === targetTasks.length) {
+        clearBanner.classList.add("show");
+      } else {
+        clearBanner.classList.remove("show");
+      }
     }
 
-    function escapeHtml(str) {
-      return str.replace(/[&<>"']/g, m => ({
-        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-      }[m]));
+    function renderEditList() {
+      editList.innerHTML = "";
+      draftTasks.forEach((task, idx) => {
+        const row = document.createElement("div");
+        row.className = "edit-row";
+
+        const input = document.createElement("input");
+        input.type = "text";
+        input.value = task.text;
+        input.addEventListener("input", (e) => {
+          draftTasks[idx].text = e.target.value;
+        });
+
+        const reqBtn = document.createElement("button");
+        reqBtn.className = "mini-btn " + (task.required ? "btn-req" : "btn-opt");
+        reqBtn.textContent = task.required ? "必須" : "任意";
+        reqBtn.addEventListener("click", () => {
+          draftTasks[idx].required = !draftTasks[idx].required;
+          renderEditList();
+        });
+
+        const delBtn = document.createElement("button");
+        delBtn.className = "mini-btn btn-del";
+        delBtn.textContent = "削除";
+        delBtn.addEventListener("click", () => {
+          draftTasks.splice(idx, 1);
+          renderEditList();
+        });
+
+        row.appendChild(input);
+        row.appendChild(reqBtn);
+        row.appendChild(delBtn);
+        editList.appendChild(row);
+      });
     }
 
-    // 項目追加
-    document.getElementById("addTaskBtn").addEventListener("click", () => {
-      const input = document.getElementById("newTaskInput");
-      const text = input.value.trim();
+    async function saveState(newState) {
+      await setDoc(docRef, newState);
+    }
+
+    async function toggleTask(id) {
+      const updated = state.tasks.map((t) =>
+        t.id === id ? { ...t, done: !t.done } : t
+      );
+      await saveState({ date: getTodayStr(), tasks: updated });
+    }
+
+    parentBtn.addEventListener("click", () => {
+      if (isParentMode) {
+        isParentMode = false;
+        parentBtn.classList.remove("active");
+        parentBtn.textContent = "🔒 親モード";
+        parentPanel.classList.remove("show");
+        return;
+      }
+      const pin = prompt("親モードの暗証番号を入力してください");
+      if (pin === PARENT_PIN) {
+        isParentMode = true;
+        draftTasks = JSON.parse(JSON.stringify(state.tasks || []));
+        parentBtn.classList.add("active");
+        parentBtn.textContent = "🔓 親モード終了";
+        parentPanel.classList.add("show");
+        renderEditList();
+      } else if (pin !== null) {
+        alert("暗証番号が違います");
+      }
+    });
+
+    addTaskBtn.addEventListener("click", () => {
+      const text = newTaskInput.value.trim();
       if (!text) return;
-      const updated = [...tasks, { id: String(Date.now()), text, done: false }];
-      input.value = "";
-      saveData(updated);
+      draftTasks.push({
+        id: "t_" + Date.now(),
+        text,
+        done: false,
+        required: true
+      });
+      newTaskInput.value = "";
+      renderEditList();
     });
 
-    // 手動リセット
-    document.getElementById("resetBtn").addEventListener("click", () => {
-      if (!confirm("すべてのチェックを外しますか？")) return;
-      const updated = tasks.map(t => ({ ...t, done: false }));
-      saveData(updated);
+    saveTasksBtn.addEventListener("click", async () => {
+      const cleaned = draftTasks
+        .map((t) => ({ ...t, text: t.text.trim() }))
+        .filter((t) => t.text.length > 0);
+      await saveState({ date: getTodayStr(), tasks: cleaned });
+      statusMsg.textContent = "変更を保存・同期しました";
+      alert("保存しました！");
     });
 
-    // リアルタイム監視 & 日付変更時の自動リセット
-    onSnapshot(docRef, (snap) => {
+    resetChecksBtn.addEventListener("click", async () => {
+      if (!confirm("今日のチェックをすべて外しますか？")) return;
+      const reset = state.tasks.map((t) => ({ ...t, done: false }));
+      draftTasks = JSON.parse(JSON.stringify(reset));
+      await saveState({ date: getTodayStr(), tasks: reset });
+      renderEditList();
+    });
+
+    onSnapshot(docRef, async (snap) => {
+      const today = getTodayStr();
       if (!snap.exists()) {
-        tasks = DEFAULT_TASKS;
-        saveData(tasks);
-        statusMsgEl.textContent = "初期データを作成しました";
+        const initState = { date: today, tasks: DEFAULT_TASKS };
+        await saveState(initState);
+        state = initState;
+        statusMsg.textContent = "初期データを作成しました";
+        render();
         return;
       }
       const data = snap.data();
-      if (data.date !== todayKey) {
-        // 日付が変わっていたら全チェックを自動リセット
-        tasks = (data.tasks || DEFAULT_TASKS).map(t => ({ ...t, done: false }));
-        saveData(tasks);
-        statusMsgEl.textContent = "今日の日付にリセットしました";
+      let tasks = normalizeTasks(data.tasks || DEFAULT_TASKS);
+
+      if (data.date !== today) {
+        tasks = tasks.map((t) => ({ ...t, done: false }));
+        const newState = { date: today, tasks };
+        await saveState(newState);
+        state = newState;
       } else {
-        tasks = data.tasks || [];
-        statusMsgEl.textContent = "リアルタイム同期中";
+        state = { date: data.date, tasks };
       }
+
+      if (isParentMode) {
+        // 編集中に上書きされないよう、入力中でなければそのまま保持
+      }
+      statusMsg.textContent = "リアルタイム同期中";
       render();
     }, (err) => {
       console.error(err);
-      statusMsgEl.textContent = "接続エラー：Firebase設定を確認してください";
+      statusMsg.textContent = "同期エラー: " + err.message;
     });
   </script>
 </body>
