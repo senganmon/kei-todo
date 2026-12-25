@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>啓のやること</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <style>
+    :root {
+      --bg: #1e242b;
+      --card: #2a323c;
+      --text: #f0f4f8;
+      --muted: #9aa5b1;
+      --accent: #f5b942;
+      --done: #4ade80;
+      --danger: #f87171;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      padding: 20px 16px 80px;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .date-badge {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .parent-btn {
+      background: var(--card);
+      color: var(--muted);
+      border: 1px solid #3f4a56;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .parent-btn.active {
+      background: var(--accent);
+      color: #1e242b;
+      font-weight: bold;
+      border-color: var(--accent);
+    }
+    .progress-wrap {
+      background: #14191f;
+      border-radius: 999px;
+      height: 14px;
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--done));
+      transition: width 0.3s ease;
+    }
+    .list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .item {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      cursor: pointer;
+      transition: transform 0.1s, opacity 0.2s, background 0.2s;
+      border: 2px solid transparent;
+    }
+    .item:active { transform: scale(0.98); }
+    .item.checked {
+      background: #22352c;
+      border-color: rgba(74, 222, 128, 0.35);
+    }
+    .checkbox {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      border: 2px solid var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 1.2rem;
+      font-weight: bold;
+      color: #1e242b;
+      transition: all 0.2s;
+    }
+    .item.checked .checkbox {
+      background: var(--done);
+      border-color: var(--done);
+    }
+    .label {
+      flex: 1;
+      font-size: 1.15rem;
+      font-weight: 600;
+      line-height: 1.3;
+    }
+    .item.checked .label {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+    .del-btn {
+      background: transparent;
+      border: none;
+      color: var(--danger);
+      font-size: 1.1rem;
+      padding: 6px 10px;
+      cursor: pointer;
+    }
+    .parent-panel {
+      display: none;
+      margin-top: 20px;
+      background: var(--card);
+      padding: 16px;
+      border-radius: 14px;
+      border: 1px dashed var(--accent);
+    }
+    .parent-panel.show { display: block; }
+    .add-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .add-row input {
+      flex: 1;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid #485461;
+      background: #1a2026;
+      color: var(--text);
+      font-size: 1rem;
+    }
+    .add-row button {
+      background: var(--accent);
+      color: #1e242b;
+      border: none;
+      border-radius: 10px;
+      padding: 0 16px;
+      font-weight: bold;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+    .reset-btn {
+      margin-top: 12px;
+      width: 100%;
+      padding: 10px;
+      background: #3a444f;
+      color: var(--text);
+      border: none;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    /* クリア演出オーバーレイ */
+    .clear-banner {
+      display: none;
+      margin-top: 24px;
+      padding: 28px 18px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #f59e0b, #10b981);
+      color: #111827;
+      text-align: center;
+      box-shadow: 0 10px 30px rgba(16, 185, 129, 0.35);
+      animation: pop 0.4s ease;
+    }
+    .clear-banner.show { display: block; }
+    .clear-banner h2 {
+      margin: 0 0 8px;
+      font-size: 1.6rem;
+    }
+    .clear-banner p {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 600;
+    }
+    @keyframes pop {
+      0% { transform: scale(0.85); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .status-msg {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div>
+      <h1>💀 啓のやること</h1>
+      <div class="date-badge" id="todayLabel"></div>
+    </div>
+    <button class="parent-btn" id="parentToggle">🔒 親モード</button>
+  </header>
+
+  <div class="progress-wrap">
+    <div class="progress-bar" id="progressBar"></div>
+  </div>
+
+  <div class="list" id="taskList"></div>
+
+  <div class="clear-banner" id="clearBanner">
+    <h2>さあ！ゲームとYouTubeだ！</h2>
+    <p>ぜんぶクリア！スクリーンタイムをかいじょしてもらおう</p>
+  </div>
+
+  <div class="parent-panel" id="parentPanel">
+    <div style="font-size:0.9rem; color:var(--accent); font-weight:bold;">項目を追加（今日だけ・毎日どちらもOK）</div>
+    <div class="add-row">
+      <input type="text" id="newTaskInput" placeholder="例：漢字ドリル 1ページ">
+      <button id="addTaskBtn">追加</button>
+    </div>
+    <button class="reset-btn" id="resetBtn">🔄 全チェックをリセット</button>
+  </div>
+
+  <div class="status-msg" id="statusMsg">同期中...</div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getFirestore, doc, onSnapshot, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    // ★ここをあなたのFirebase Consoleからコピーした値に書き換えてください★
+    const firebaseConfig = {npm install firebase
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const docRef = doc(db, "kei_todo", "daily");
+
+    const DEFAULT_TASKS = [
+      { id: "1", text: "生き物の世話", done: false },
+      { id: "2", text: "宿題", done: false },
+      { id: "3", text: "明日の準備", done: false },
+      { id: "4", text: "進研ゼミ", done: false },
+      { id: "5", text: "お風呂洗い", done: false }
+    ];
+
+    const getTodayKey = () => {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    };
+
+    const todayKey = getTodayKey();
+    document.getElementById("todayLabel").textContent = todayKey.replaceAll("-", "/");
+
+    let tasks = [];
+    let isParent = false;
+
+    const taskListEl = document.getElementById("taskList");
+    const progressBarEl = document.getElementById("progressBar");
+    const clearBannerEl = document.getElementById("clearBanner");
+    const statusMsgEl = document.getElementById("statusMsg");
+    const parentToggleEl = document.getElementById("parentToggle");
+    const parentPanelEl = document.getElementById("parentPanel");
+
+    // 親モード切り替え（簡単な暗証番号チェック：初期設定 1234）
+    parentToggleEl.addEventListener("click", () => {
+      if (!isParent) {
+        const pin = prompt("親モードの暗証番号（初期設定: 1234）");
+        if (pin !== "1234") return;
+      }
+      isParent = !isParent;
+      parentToggleEl.classList.toggle("active", isParent);
+      parentToggleEl.textContent = isParent ? "🔓 親モードON" : "🔒 親モード";
+      parentPanelEl.classList.toggle("show", isParent);
+      render();
+    });
+
+    async function saveData(nextTasks) {
+      await setDoc(docRef, {
+        date: todayKey,
+        tasks: nextTasks,
+        updatedAt: Date.now()
+      });
+    }
+
+    function render() {
+      taskListEl.innerHTML = "";
+      tasks.forEach((task) => {
+        const row = document.createElement("div");
+        row.className = "item" + (task.done ? " checked" : "");
+        row.innerHTML = `
+          <div class="checkbox">${task.done ? "✓" : ""}</div>
+          <div class="label">${escapeHtml(task.text)}</div>
+          ${isParent ? `<button class="del-btn" data-id="${task.id}">✕</button>` : ""}
+        `;
+
+        row.addEventListener("click", (e) => {
+          if (e.target.classList.contains("del-btn")) return;
+          const updated = tasks.map(t => t.id === task.id ? { ...t, done: !t.done } : t);
+          saveData(updated);
+        });
+
+        const delBtn = row.querySelector(".del-btn");
+        if (delBtn) {
+          delBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const updated = tasks.filter(t => t.id !== task.id);
+            saveData(updated);
+          });
+        }
+
+        taskListEl.appendChild(row);
+      });
+
+      const doneCount = tasks.filter(t => t.done).length;
+      const pct = tasks.length ? Math.round((doneCount / tasks.length) * 100) : 0;
+      progressBarEl.style.width = pct + "%";
+
+      const allClear = tasks.length > 0 && doneCount === tasks.length;
+      clearBannerEl.classList.toggle("show", allClear);
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    // 項目追加
+    document.getElementById("addTaskBtn").addEventListener("click", () => {
+      const input = document.getElementById("newTaskInput");
+      const text = input.value.trim();
+      if (!text) return;
+      const updated = [...tasks, { id: String(Date.now()), text, done: false }];
+      input.value = "";
+      saveData(updated);
+    });
+
+    // 手動リセット
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      if (!confirm("すべてのチェックを外しますか？")) return;
+      const updated = tasks.map(t => ({ ...t, done: false }));
+      saveData(updated);
+    });
+
+    // リアルタイム監視 & 日付変更時の自動リセット
+    onSnapshot(docRef, (snap) => {
+      if (!snap.exists()) {
+        tasks = DEFAULT_TASKS;
+        saveData(tasks);
+        statusMsgEl.textContent = "初期データを作成しました";
+        return;
+      }
+      const data = snap.data();
+      if (data.date !== todayKey) {
+        // 日付が変わっていたら全チェックを自動リセット
+        tasks = (data.tasks || DEFAULT_TASKS).map(t => ({ ...t, done: false }));
+        saveData(tasks);
+        statusMsgEl.textContent = "今日の日付にリセットしました";
+      } else {
+        tasks = data.tasks || [];
+        statusMsgEl.textContent = "リアルタイム同期中";
+      }
+      render();
+    }, (err) => {
+      console.error(err);
+      statusMsgEl.textContent = "接続エラー：Firebase設定を確認してください";
+    });
+  </script>
+</body>
+</html>
